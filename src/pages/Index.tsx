@@ -1,26 +1,26 @@
+
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Clock, CheckCircle2, Plus, FileText, AlertTriangle } from "lucide-react";
 import { useTimer } from "@/hooks/useTimer";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Task } from "@/types/Task";
+import { TaskCard } from "@/components/TaskCard";
+import { TaskForm } from "@/components/TaskForm";
 
-// TODO: Define proper TypeScript interfaces for Task
-// interface Task {
-//   id: string;
-//   title: string;
-//   description?: string;
-//   priority: 'high' | 'medium' | 'low';
-//   completed: boolean;
-//   dueDate?: Date;
-//   createdAt: Date;
-// }
+interface IndexProps {
+  tasks: Task[];
+  addTask: (task: Omit<Task, 'id'>) => void;
+  updateTask: (task: Task) => void;
+  deleteTask: (taskId: string) => void;
+  toggleTaskCompletion: (taskId: string) => void;
+}
 
-const Index = () => {
-  // TODO: Implement state management for tasks
-  const [tasks, setTasks] = useState([]);
+const Index = ({ tasks, addTask, updateTask, deleteTask, toggleTaskCompletion }: IndexProps) => {
   const [showForm, setShowForm] = useState(false);
   const [testStarted, setTestStarted] = useState(false);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
   
   const { timeRemaining, isTimeUp, formatTime, startTimer, resetTimer } = useTimer(3600); // 60 minutes
   
@@ -32,7 +32,21 @@ const Index = () => {
   const handleResetTest = () => {
     setTestStarted(false);
     resetTimer();
-    setTasks([]);
+    setShowForm(false);
+  };
+
+  const handleEdit = (task: Task) => {
+    setEditingTask(task);
+    setShowForm(true);
+  };
+
+  const handleFormSubmit = (task: Omit<Task, 'id'>) => {
+    if (editingTask) {
+      updateTask({ ...editingTask, ...task });
+      setEditingTask(null);
+    } else {
+      addTask(task);
+    }
     setShowForm(false);
   };
 
@@ -141,12 +155,12 @@ const Index = () => {
                 </div>
                 
                 <div className="space-y-2">
-                  <h4 className="font-medium text-sm">🔲 TaskCard Component (15min)</h4>
+                  <h4 className="font-medium text-sm">✅ TaskCard Component (15min)</h4>
                   <p className="text-xs text-muted-foreground">Create reusable task display component</p>
                 </div>
 
                 <div className="space-y-2">
-                  <h4 className="font-medium text-sm">🔲 State Management (10min)</h4>
+                  <h4 className="font-medium text-sm">✅ State Management (10min)</h4>
                   <p className="text-xs text-muted-foreground">CRUD operations with localStorage</p>
                 </div>
 
@@ -180,31 +194,24 @@ const Index = () => {
                   </p>
                 </div>
                 <Button 
-                  onClick={() => setShowForm(!showForm)}
+                  onClick={() => {
+                    setEditingTask(null);
+                    setShowForm(!showForm)
+                  }}
                   className="bg-primary hover:bg-primary/90"
                   disabled={isTimeUp}
                 >
                   <Plus className="w-4 h-4 mr-2" />
-                  Add Task
+                  {showForm && !editingTask ? 'Cancel' : 'Add Task'}
                 </Button>
               </div>
 
-              {/* TODO: Add TaskForm component here when showForm is true */}
+              {/* Add/Edit Task Form */}
               {showForm && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Add New Task</CardTitle>
-                    <CardDescription>Create a new task to manage your work</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground">
-                      🚧 TODO: Implement the TaskForm component here
-                    </p>
-                    <p className="text-sm mt-2 text-muted-foreground">
-                      Form should include: title, description, priority, due date
-                    </p>
-                  </CardContent>
-                </Card>
+                <TaskForm 
+                  onSubmit={handleFormSubmit} 
+                  initialData={editingTask} 
+                />
               )}
 
               {/* Task List Area */}
@@ -221,10 +228,14 @@ const Index = () => {
                   </Card>
                 ) : (
                   <div className="grid gap-4">
-                    {/* TODO: Map through tasks and render TaskCard components */}
-                    <p className="text-muted-foreground">
-                      🚧 TODO: Implement TaskCard components here
-                    </p>
+                    {tasks.map(task => (
+                      <TaskCard 
+                        key={task.id} 
+                        task={task} 
+                        onEdit={handleEdit} 
+                        onDelete={deleteTask} 
+                      />
+                    ))}
                   </div>
                 )}
               </div>
