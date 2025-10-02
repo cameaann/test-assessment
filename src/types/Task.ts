@@ -1,12 +1,13 @@
-// TODO: Complete the Task interface
-// Hint: What properties should a task have?
+export type Priority = 'high' | 'medium' | 'low';
+export type Status = 'pending' | 'in-progress' | 'completed';
 
 export interface Task {
-  // Add your interface definition here
+  id: string;
+  title: string;
+  description: string;
+  priority: Priority;
+  dueDate: string;
+  isCompleted: Status;
 }
 
-export type Priority = 'high' | 'medium' | 'low';
-
-export type TaskFormData = {
-  // Add form data interface here
-};
+export type TaskFormData = Omit<Task, 'id'>;
